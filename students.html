@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management - Mid-Day Meal Management System</title>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <div id="sidebar-container"></div>
+
+        <div class="main-wrapper">
+            <!-- Top Header -->
+            <div id="header-container"></div>
+
+            <!-- Page Content -->
+            <main class="page-content">
+
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2>Student Directory</h2>
+                        <button class="btn btn-primary" id="btn-add-student">
+                            <i class="fas fa-plus"></i> Add New Student
+                        </button>
+                    </div>
+
+                    <!-- Filter / Search Bar -->
+                    <div class="filter-bar">
+                        <div class="search-wrapper">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="search-input" placeholder="Search by name or admission number...">
+                        </div>
+                        <select class="filter-select" id="filter-class">
+                            <option value="">All Classes</option>
+                            <!-- Populated by JS -->
+                        </select>
+                        <select class="filter-select" id="filter-category">
+                            <option value="">All Categories</option>
+                            <option value="Primary">Primary (Grade 1-5)</option>
+                            <option value="UpperPrimary">Upper Primary (Grade 6-8)</option>
+                        </select>
+                    </div>
+
+                    <!-- Student Table -->
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Admission No</th>
+                                    <th>Full Name</th>
+                                    <th>Class & Section</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-table-body">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Student Modals -->
+    <div class="modal-overlay" id="student-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Register Student</h3>
+                <button class="modal-close" id="modal-close-btn">&times;</button>
+            </div>
+            <form id="student-form">
+                <input type="hidden" id="student-id-field">
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="input-admission">Admission Number *</label>
+                        <input type="text" id="input-admission" placeholder="e.g. ADM-2026-001" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="input-name">Full Name *</label>
+                        <input type="text" id="input-name" placeholder="Enter full name" required>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="input-class">Class & Section *</label>
+                        <input type="text" id="input-class" placeholder="e.g. 5-A" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="input-category">Nutritional Category *</label>
+                        <select id="input-category" required>
+                            <option value="Primary">Primary (Class 1 to 5)</option>
+                            <option value="UpperPrimary">Upper Primary (Class 6 to 8)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-status">Status</label>
+                    <select id="input-status">
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="modal-cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- DB Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/students.js"></script>
+</body>
+</html>

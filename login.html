@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Mid-Day Meal Management System</title>
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .login-body {
+            background: linear-gradient(135deg, #047857 0%, #0f172a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-card {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            width: 100%;
+            max-width: 450px;
+            border-radius: var(--border-radius);
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.4s ease;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-logo {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 0 auto 15px;
+            box-shadow: 0 10px 15px -3px rgba(5, 150, 105, 0.3);
+        }
+
+        .login-header h2 {
+            font-size: 1.6rem;
+            color: var(--bg-dark);
+            margin-bottom: 5px;
+        }
+
+        .login-header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* Demo credentials card */
+        .demo-credentials {
+            margin-top: 30px;
+            background-color: #f1f5f9;
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .demo-credentials h4 {
+            color: var(--text-main);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .demo-credentials ul {
+            list-style: none;
+        }
+
+        .demo-credentials li {
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .demo-credentials span.role {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body class="login-body">
+
+    <div class="login-card">
+        <div class="login-header">
+            <div class="login-logo">MD</div>
+            <h2>Welcome Back</h2>
+            <p>Sign in to Mid-Day Meal Portal</p>
+            
+        </div>
+
+        <form class="login-form" id="loginForm">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <div class="search-wrapper" style="margin-bottom: 0;">
+                    <i class="fas fa-user" style="left: 14px;"></i>
+                   
+     
+                    
+<input type="text" id="username" placeholder="Enter username" required style="padding-left: 40px;">
+    </div>
+            </div>
+
+            <div class="form-group">
+    <label for="password">Password</label>
+
+    <div class="search-wrapper" style="margin-bottom: 0; position: relative;">
+        <i class="fas fa-lock" style="left: 14px;"></i>
+
+        <input type="password"
+               id="password"
+               placeholder="Enter password"
+               required
+               style="padding-left: 40px; padding-right: 45px;">
+
+        <i class="fas fa-eye-slash"
+   id="togglePassword"
+   style="right:14px !important; left:auto !important; position:absolute; top:50%; transform:translateY(-50%); cursor:pointer; font-size:18px;">
+</i>
+    </div>
+
+            </div>
+
+            <button type="submit" class="login-btn">
+                <i class="fas fa-right-to-bracket"></i> Login to System
+            </button>
+        </form>
+
+        
+
+    <!-- Include Database & Authentication Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const userVal = document.getElementById('username').value.trim();
+            const passVal = document.getElementById('password').value.trim();
+            
+            const result = Auth.login(userVal, passVal);
+            
+            if (result.success) {
+                // Success: Redirect to Dashboard
+                window.location.href = 'dashboard.html';
+            } else {
+                // Failure: display Toast or alert
+                if (window.UI && UI.showToast) {
+                    UI.showToast(result.message, 'error');
+                } else {
+                    alert(result.message);
+                }
+            }
+        });
+    </script>
+
+<script>
+const togglePassword = document.getElementById("togglePassword");
+const password = document.getElementById("password");
+
+togglePassword.addEventListener("click", function() {
+    if (password.type === "password") {
+        password.type = "text";
+        this.classList.remove("fa-eye-slash");
+        this.classList.add("fa-eye");
+    } else {
+        password.type = "password";
+        this.classList.remove("fa-eye");
+        this.classList.add("fa-eye-slash");
+    }
+});
+</script>
+</body>
+</html>

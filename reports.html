@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports & Audit - Mid-Day Meal Management System</title>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .report-header-print {
+            display: none;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--text-main);
+            padding-bottom: 15px;
+        }
+
+        .report-header-print h1 {
+            font-size: 1.8rem;
+        }
+
+        .report-header-print p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        @media print {
+            body {
+                background-color: white;
+                color: black;
+            }
+            .sidebar, .top-header, .filter-bar, .btn, .sidebar-container {
+                display: none !important;
+            }
+            .main-wrapper {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
+            .page-content {
+                padding: 0 !important;
+            }
+            .content-card {
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+            .report-header-print {
+                display: block !important;
+            }
+            .data-table th {
+                background-color: #f1f5f9 !important;
+                border-bottom: 2px solid #000 !important;
+                color: black !important;
+            }
+            .data-table td {
+                border-bottom: 1px solid #cbd5e1 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <div id="sidebar-container"></div>
+
+        <div class="main-wrapper">
+            <!-- Top Header -->
+            <div id="header-container"></div>
+
+            <!-- Page Content -->
+            <main class="page-content">
+
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2>Audit & Reports Generator</h2>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-secondary" onclick="exportToCSV()">
+                                <i class="fas fa-file-excel"></i> Export CSV
+                            </button>
+                            <button class="btn btn-primary" onclick="printReport()">
+                                <i class="fas fa-print"></i> Print / Save PDF
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Search Filter Form -->
+                    <div class="filter-bar" style="align-items: flex-end;">
+                        <div class="form-group" style="flex-grow: 1; min-width: 180px;">
+                            <label for="report-type">Report Category</label>
+                            <select id="report-type" class="filter-select" style="width: 100%;" onchange="loadReportData()">
+                                <option value="meals">Meal Distribution & Wastage Logs</option>
+                                <option value="attendance">Daily Attendance Audits</option>
+                                <option value="inventory">Stock Grains Ledger</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" style="min-width: 150px;">
+                            <label for="report-start-date">Start Date</label>
+                            <input type="date" id="report-start-date" class="filter-select" style="width: 100%;" onchange="loadReportData()">
+                        </div>
+
+                        <div class="form-group" style="min-width: 150px;">
+                            <label for="report-end-date">End Date</label>
+                            <input type="date" id="report-end-date" class="filter-select" style="width: 100%;" onchange="loadReportData()">
+                        </div>
+                    </div>
+
+                    <!-- Print Title Header (Only visible on print layout) -->
+                    <div class="report-header-print">
+                        <h1>Mid-Day Meal Scheme Audit Report</h1>
+                        <p id="print-metadata-label">Report Category: Grains Ledger | Date: June 15, 2026</p>
+                        <p style="font-size: 0.8rem; margin-top: 5px;">Government School Administration Board Portal</p>
+                    </div>
+
+                    <!-- Report Table -->
+                    <div class="table-responsive" style="margin-top: 20px;">
+                        <table class="data-table">
+                            <thead id="report-table-head">
+                                <!-- Dynamic headers based on selection -->
+                            </thead>
+                            <tbody id="report-table-body">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- DB Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/reports.js"></script>
+</body>
+</html>

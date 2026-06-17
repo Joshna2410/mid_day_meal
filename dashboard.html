@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Mid-Day Meal Management System</title>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .charts-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        .progress-bar-container {
+            margin-bottom: 20px;
+        }
+
+        .progress-bar-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background-color: var(--border-color);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+            border-radius: 5px;
+            transition: width 0.5s ease-out;
+        }
+
+        @media (max-width: 992px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <div id="sidebar-container"></div>
+
+        <div class="main-wrapper">
+            <!-- Top Header -->
+            <div id="header-container"></div>
+
+            <!-- Page Content -->
+            <main class="page-content">
+                
+                <!-- Low Stock Alert Banner (Will be populated by JS) -->
+                <div id="alert-banner-container"></div>
+
+                <!-- Stats Summary Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-details">
+                            <h3>Total Students</h3>
+                            <div class="stat-number" id="stat-total-students">0</div>
+                        </div>
+                        <div class="stat-icon info">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-details">
+                            <h3>Present Today</h3>
+                            <div class="stat-number" id="stat-present-today">0</div>
+                        </div>
+                        <div class="stat-icon primary">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-details">
+                            <h3>Meals Served Today</h3>
+                            <div class="stat-number" id="stat-meals-today">0</div>
+                        </div>
+                        <div class="stat-icon secondary">
+                            <i class="fas fa-bowl-rice"></i>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-details">
+                            <h3>Low Stock Items</h3>
+                            <div class="stat-number" id="stat-low-stock">0</div>
+                        </div>
+                        <div class="stat-icon danger" id="low-stock-icon-wrapper">
+                            <i class="fas fa-triangle-exclamation"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main dashboard visualization grid -->
+                <div class="dashboard-grid">
+                    <!-- Left: Consumption and wastage graphs -->
+                    <div class="charts-card">
+                        <div class="card-header">
+                            <h2>Wastage and Distribution Analytics</h2>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="wastageChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Right: Nutrition targets checklist -->
+                    <div class="charts-card">
+                        <div class="card-header">
+                            <h2>Nutrition Target Audits</h2>
+                        </div>
+                        
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">
+                            Progress against state standards for primary & upper-primary students today:
+                        </p>
+
+                        <!-- Calories Bar -->
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-info">
+                                <span>Calories (Target: 550 kcal Avg)</span>
+                                <span id="nutr-val-calories">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="nutr-bar-calories" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Protein Bar -->
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-info">
+                                <span>Protein (Target: 16g Avg)</span>
+                                <span id="nutr-val-protein">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="nutr-bar-protein" style="width: 0%; background-color: var(--secondary-color);"></div>
+                            </div>
+                        </div>
+
+                        <!-- Fat Bar -->
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-info">
+                                <span>Fats (Target: 10g Avg)</span>
+                                <span id="nutr-val-fats">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="nutr-bar-fats" style="width: 0%; background-color: var(--alert-warning);"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Logs table -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2>Recent Meal Distributions</h2>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Primary Served</th>
+                                    <th>Upper Primary Served</th>
+                                    <th>Cooked Qty</th>
+                                    <th>Consumed Qty</th>
+                                    <th>Wastage Weight</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-distributions-table">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- DB Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

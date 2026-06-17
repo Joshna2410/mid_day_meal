@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nutrition Monitoring - Mid-Day Meal Management System</title>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .nutrition-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .macro-card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .macro-box {
+            background-color: var(--bg-light);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .macro-val {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-top: 5px;
+        }
+
+        .compliance-gauge {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .weekly-target-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .weekly-target-row:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 992px) {
+            .nutrition-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .macro-card-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <div id="sidebar-container"></div>
+
+        <div class="main-wrapper">
+            <!-- Top Header -->
+            <div id="header-container"></div>
+
+            <!-- Page Content -->
+            <main class="page-content">
+
+                <div class="nutrition-grid">
+                    
+                    <!-- Left: Daily Nutrition Auditor -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h2>Daily Nutrition Delivery Audit</h2>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <input type="date" id="nutrition-date" class="filter-select" onchange="loadDailyNutrition()">
+                            </div>
+                        </div>
+
+                        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 20px;">
+                            Calculates actual calories, proteins, and fats delivered to students based on the day's cooked grains recipe.
+                        </p>
+
+                        <!-- Macro summaries -->
+                        <div class="macro-card-grid">
+                            <div class="macro-box">
+                                <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);"><i class="fas fa-fire-flame-curved" style="color: var(--alert-danger);"></i> Energy</span>
+                                <div class="macro-val" id="macro-calories">0 kcal</div>
+                                <span style="font-size: 0.75rem; color: var(--text-muted);">Avg target: 575 kcal</span>
+                            </div>
+                            
+                            <div class="macro-box">
+                                <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);"><i class="fas fa-egg" style="color: var(--primary-color);"></i> Protein</span>
+                                <div class="macro-val" id="macro-protein">0 g</div>
+                                <span style="font-size: 0.75rem; color: var(--text-muted);">Avg target: 16 g</span>
+                            </div>
+
+                            <div class="macro-box">
+                                <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);"><i class="fas fa-oil-can" style="color: var(--alert-warning);"></i> Fats</span>
+                                <div class="macro-val" id="macro-fats">0 g</div>
+                                <span style="font-size: 0.75rem; color: var(--text-muted);">Avg target: 10 g</span>
+                            </div>
+                        </div>
+
+                        <!-- Graph showing nutrient share -->
+                        <div style="position: relative; height: 180px;">
+                            <canvas id="macroShareChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Right: Compliance Guage -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h2>Statutory Compliance</h2>
+                        </div>
+                        <div class="compliance-gauge">
+                            <div style="position: relative; height: 160px; width: 160px; margin-bottom: 15px;">
+                                <canvas id="complianceRadialChart"></canvas>
+                                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center;">
+                                    <div id="compliance-percent" style="font-size: 1.6rem; font-weight: 700; color: var(--primary-color);">0%</div>
+                                    <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Compliance</div>
+                                </div>
+                            </div>
+                            <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center;" id="compliance-statement">
+                                Grains recipe met nutritional criteria.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Weekly menu compliance audit -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2>Weekly Caloric Delivery Audits (Past 7 Days)</h2>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Primary Served</th>
+                                    <th>Upper Primary Served</th>
+                                    <th>Calories Cooked</th>
+                                    <th>Protein Delivered</th>
+                                    <th>Compliance Rating</th>
+                                </tr>
+                            </thead>
+                            <tbody id="weekly-nutrition-table-body">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- DB Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/nutrition.js"></script>
+</body>
+</html>

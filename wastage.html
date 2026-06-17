@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wastage Tracking - Mid-Day Meal Management System</title>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .wastage-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            height: 350px;
+        }
+
+        .chart-box {
+            position: relative;
+            height: 250px;
+            width: 100%;
+        }
+
+        @media (max-width: 992px) {
+            .wastage-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <div id="sidebar-container"></div>
+
+        <div class="main-wrapper">
+            <!-- Top Header -->
+            <div id="header-container"></div>
+
+            <!-- Page Content -->
+            <main class="page-content">
+
+                <!-- Stats Cards for Wastage -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-details">
+                            <h3>Total Grains Wasted</h3>
+                            <div class="stat-number" id="stats-total-wasted">0.00 kg</div>
+                        </div>
+                        <div class="stat-icon danger">
+                            <i class="fas fa-dumpster"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-details">
+                            <h3>Avg Daily Waste</h3>
+                            <div class="stat-number" id="stats-avg-waste">0.00 kg</div>
+                        </div>
+                        <div class="stat-icon warning">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-details">
+                            <h3>Wastage Rate</h3>
+                            <div class="stat-number" id="stats-waste-rate">0%</div>
+                        </div>
+                        <div class="stat-icon info">
+                            <i class="fas fa-percent"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart Visualizers -->
+                <div class="wastage-grid">
+                    <div class="chart-card">
+                        <div class="card-header" style="border:none; padding-bottom: 0;">
+                            <h2>Historical Wastage Trend</h2>
+                        </div>
+                        <div class="chart-box">
+                            <canvas id="wastageHistoryChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="card-header" style="border:none; padding-bottom: 0;">
+                            <h2>Distribution of Wastage Reasons</h2>
+                        </div>
+                        <div class="chart-box">
+                            <canvas id="wastageReasonChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wastage Detailed Log Table -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2>Sustainability & Food Wastage Log</h2>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Quantity Wasted</th>
+                                    <th>Core Reason</th>
+                                    <th>Action Taken / Compost</th>
+                                    <th>Logged By</th>
+                                </tr>
+                            </thead>
+                            <tbody id="wastage-table-body">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- DB Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/wastage.js"></script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Marker - Mid-Day Meal Management System</title>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .attendance-split {
+            display: grid;
+            grid-template-columns: 3fr 2fr;
+            gap: 25px;
+        }
+
+        .attendance-summary-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            height: fit-content;
+            position: sticky;
+            top: 95px;
+        }
+
+        .summary-stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .summary-stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-stat-row span.label {
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .summary-stat-row span.value {
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .summary-stat-row span.qty {
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .chk-all-wrapper {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            background-color: var(--bg-light);
+            padding: 10px 15px;
+            border-radius: 8px;
+        }
+
+        .chk-all-wrapper input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .student-item-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .student-item-row:hover {
+            background-color: var(--bg-light);
+        }
+
+        .student-item-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .student-item-left input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .student-item-info h4 {
+            font-size: 0.95rem;
+            margin-bottom: 2px;
+        }
+
+        .student-item-info span {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 992px) {
+            .attendance-split {
+                grid-template-columns: 1fr;
+            }
+            
+            .attendance-summary-card {
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <div id="sidebar-container"></div>
+
+        <div class="main-wrapper">
+            <!-- Top Header -->
+            <div id="header-container"></div>
+
+            <!-- Page Content -->
+            <main class="page-content">
+
+                <div class="attendance-split">
+                    
+                    <!-- Left Column: Student Checkboxes -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h2>Daily Attendance Registry</h2>
+                        </div>
+
+                        <!-- Date & Class filter -->
+                        <div class="filter-bar">
+                            <div class="form-group" style="flex-grow: 1; min-width: 150px;">
+                                <label for="attendance-date">Attendance Date</label>
+                                <input type="date" id="attendance-date" class="filter-select" style="width:100%;">
+                            </div>
+                            
+                            <div class="form-group" style="flex-grow: 1; min-width: 150px;">
+                                <label for="attendance-class">Target Class Section</label>
+                                <select id="attendance-class" class="filter-select" style="width:100%;">
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="chk-all-wrapper">
+                            <input type="checkbox" id="check-all-students">
+                            <label for="check-all-students">Mark All Present</label>
+                        </div>
+
+                        <!-- List container -->
+                        <div id="students-attendance-list" style="border: 1px solid var(--border-color); border-radius: var(--border-radius); max-height: 400px; overflow-y: auto;">
+                            <!-- Populated dynamically by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Live Meal Calculator -->
+                    <div class="attendance-summary-card">
+                        <h2 style="font-size: 1.25rem; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                            <i class="fas fa-calculator" style="color: var(--primary-color);"></i> Live Meal Calculator
+                        </h2>
+                        
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">
+                            Ingredients calculated dynamically based on marked attendance ratios:
+                        </p>
+
+                        <div class="summary-stat-row">
+                            <span class="label">Primary Present (Cl. 1-5):</span>
+                            <span class="value" id="calc-primary-count">0 Students</span>
+                        </div>
+                        
+                        <div class="summary-stat-row">
+                            <span class="label">Upper Primary Present (Cl. 6-8):</span>
+                            <span class="value" id="calc-upper-count">0 Students</span>
+                        </div>
+
+                        <div class="summary-stat-row" style="margin-bottom: 15px;">
+                            <span class="label" style="font-weight: 700; color: var(--text-main);">Total Present Today:</span>
+                            <span class="value" id="calc-total-present" style="font-size: 1.1rem; color: var(--primary-color);">0 Students</span>
+                        </div>
+
+                        <h3 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 10px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                            Estimated Ingredients Required:
+                        </h3>
+
+                        <div class="summary-stat-row">
+                            <span class="label">Rice (100g P / 150g UP):</span>
+                            <span class="qty" id="req-rice">0.00 kg</span>
+                        </div>
+                        
+                        <div class="summary-stat-row">
+                            <span class="label">Pulses/Dal (25g P / 30g UP):</span>
+                            <span class="qty" id="req-dal">0.00 kg</span>
+                        </div>
+
+                        <div class="summary-stat-row">
+                            <span class="label">Vegetables (50g P / 75g UP):</span>
+                            <span class="qty" id="req-veg">0.00 kg</span>
+                        </div>
+
+                        <div class="summary-stat-row" style="border-bottom: none;">
+                            <span class="label">Cooking Oil (5g P / 7.5g UP):</span>
+                            <span class="qty" id="req-oil">0.00 kg</span>
+                        </div>
+
+                        <button class="btn btn-primary" id="btn-submit-attendance" style="width: 100%; margin-top: 20px; justify-content: center; padding: 12px;">
+                            <i class="fas fa-cloud-arrow-up"></i> Submit & Cook Meals
+                        </button>
+                    </div>
+
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- DB Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/attendance.js"></script>
+</body>
+</html>

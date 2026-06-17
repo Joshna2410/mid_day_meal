@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meal Distribution - Mid-Day Meal Management System</title>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .grid-meals {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .recipe-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .recipe-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.88rem;
+        }
+
+        .recipe-item:last-child {
+            border-bottom: none;
+        }
+
+        .recipe-tag {
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-meals {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <div id="sidebar-container"></div>
+
+        <div class="main-wrapper">
+            <!-- Top Header -->
+            <div id="header-container"></div>
+
+            <!-- Page Content -->
+            <main class="page-content">
+
+                <div class="grid-meals">
+                    <!-- Standard Menu Card -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h2>Standard Government Menu (Weekly)</h2>
+                        </div>
+                        <ul class="recipe-list">
+                            <li class="recipe-item">
+                                <strong>Monday:</strong> Rice & Sambar
+                                <span class="recipe-tag">Primary: 100g Rice</span>
+                            </li>
+                            <li class="recipe-item">
+                                <strong>Tuesday:</strong> Rice & Dal
+                                <span class="recipe-tag">Primary: 100g Rice</span>
+                            </li>
+                            <li class="recipe-item">
+                                <strong>Wednesday:</strong> Vegetable Rice & Egg
+                                <span class="recipe-tag">P: 100g Rice + 150ml Milk</span>
+                            </li>
+                            <li class="recipe-item">
+                                <strong>Thursday:</strong> Rice & Curry
+                                <span class="recipe-tag">Primary: 100g Rice</span>
+                            </li>
+                            <li class="recipe-item">
+                                <strong>Friday:</strong> Rice, Dal & Egg/Banana
+                                <span class="recipe-tag">Primary: 100g Rice</span>
+                            </li>
+                            <li class="recipe-item">
+                                <strong>Saturday:</strong> Khichdi (Rice, Pulses blend)/Pulihora
+                                <span class="recipe-tag">Primary: 100g Grains</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Guidelines stats card -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h2>Statutory Diet Guidelines</h2>
+                        </div>
+                        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px;">
+                            The Ministry of Education mandates the following minimum calories and proteins per child per school day:
+                        </p>
+                        <table class="data-table" style="font-size: 0.82rem;">
+                            <thead>
+                                <tr>
+                                    <th>Segment</th>
+                                    <th>Calories (Target)</th>
+                                    <th>Protein (Target)</th>
+                                    <th>Standard Rice Portion</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Primary (Class 1-5)</strong></td>
+                                    <td>450 Calories</td>
+                                    <td>12 Grams</td>
+                                    <td>100 Grams</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Upper Primary (Class 6-8)</strong></td>
+                                    <td>700 Calories</td>
+                                    <td>20 Grams</td>
+                                    <td>150 Grams</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Meal log lists -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2>Meal Distribution Registry</h2>
+                        <button class="btn btn-primary" id="btn-add-meal">
+                            <i class="fas fa-plus"></i> Record Meal Distribution
+                        </button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Primary Served</th>
+                                    <th>Upper Primary Served</th>
+                                    <th>Total Grains Cooked</th>
+                                    <th>Eaten Quantity</th>
+                                    <th>Wastage Weight</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="meals-table-body">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Record Meal Distribution Modal -->
+    <div class="modal-overlay" id="meal-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Record Meal Distribution</h3>
+                <button class="modal-close" id="modal-close-btn">&times;</button>
+            </div>
+            <form id="meal-form">
+                <input type="hidden" id="meal-id-field">
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="meal-date">Distribution Date *</label>
+                        <input type="date" id="meal-date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <!-- Left blank or select helper -->
+                        <label for="helper-fill">Auto-fill from Attendance</label>
+                        <button type="button" class="btn btn-secondary" onclick="autofillFromAttendance()" style="padding: 10px; font-size: 0.85rem;">
+                            <i class="fas fa-magic"></i> Auto-fetch Numbers
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="primary-served">Primary Students Served *</label>
+                        <input type="number" id="primary-served" required min="0" placeholder="e.g. 15" oninput="estimateWeight()">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="upper-served">Upper Primary Served *</label>
+                        <input type="number" id="upper-served" required min="0" placeholder="e.g. 25" oninput="estimateWeight()">
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="cooked-qty">Total Grains Cooked (kg) *</label>
+                        <input type="number" id="cooked-qty" step="0.01" required min="0" placeholder="Estimated amount in kg">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="distributed-qty">Actual Eaten Grains (kg) *</label>
+                        <input type="number" id="distributed-qty" step="0.01" required min="0" placeholder="Consumed amount in kg">
+                    </div>
+                </div>
+
+                <div class="form-group" id="waste-alert-group" style="display: none; margin-bottom: 15px;">
+                    <div class="alert-banner danger" style="padding: 10px 15px; margin-bottom: 0;">
+                        <i class="fas fa-triangle-exclamation"></i>
+                        <div class="alert-content">
+                            <p id="waste-alert-text" style="font-size: 0.85rem;"></p>
+                        </div>
+                    </div>
+                    
+                    <label for="waste-reason" style="margin-top: 10px; font-size: 0.85rem; font-weight: 600;">Wastage Reason *</label>
+                    <select id="waste-reason">
+                        <option value="Low Attendance">Fewer students turned up than cooked for</option>
+                        <option value="Excess Cooking">Excess cooking estimation error</option>
+                        <option value="Spillage">Spillage / Accident in kitchen</option>
+                        <option value="Student leftovers">Leftovers in student plates</option>
+                    </select>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="modal-cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Distribution</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- DB Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/meals.js"></script>
+</body>
+</html>

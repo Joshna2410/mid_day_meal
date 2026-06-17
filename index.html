@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mid-Day Meal Management System - CSP</title>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Landing Page Custom Styling */
+        .landing-body {
+            background-color: var(--bg-light);
+            font-family: var(--font-body);
+        }
+        
+        .hero {
+            background: linear-gradient(135deg, #022c22 0%, #064e3b 50%, #0f172a 100%);
+            color: white;
+            padding: 80px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: var(--bg-light);
+            clip-path: polygon(0 100%, 100% 100%, 100% 0);
+        }
+
+        .hero-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .tagline {
+            display: inline-block;
+            background-color: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .hero h1 {
+            font-family: var(--font-heading);
+            font-size: 3rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, #ffffff, #a7f3d0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            color: #cbd5e1;
+            max-width: 700px;
+            margin: 0 auto 35px;
+        }
+
+        .hero-btns {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .hero-btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            box-shadow: 0 4px 14px rgba(5, 150, 105, 0.4);
+            transition: all 0.3s;
+        }
+
+        .hero-btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .hero-btn-secondary {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s;
+        }
+
+        .hero-btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .section {
+            padding: 80px 20px;
+        }
+
+        .section-container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-title h2 {
+            font-size: 2.2rem;
+            color: var(--text-main);
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .section-title h2::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background-color: var(--primary-color);
+            margin: 10px auto 0;
+            border-radius: 2px;
+        }
+
+        .section-title p {
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Features Cards Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-box {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 35px;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+            border: 1px solid var(--border-color);
+        }
+
+        .feature-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px -15px rgba(5, 150, 105, 0.15);
+            border-color: rgba(5, 150, 105, 0.3);
+        }
+
+        .feature-box .icon {
+            font-size: 2.2rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .feature-box h3 {
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+
+        .feature-box p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* SDG / Community impact section */
+        .sdg-section {
+            background-color: var(--bg-dark);
+            color: white;
+        }
+
+        .sdg-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .sdg-card {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .sdg-card:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+            transform: scale(1.02);
+        }
+
+        .sdg-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .sdg-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: #a7f3d0;
+        }
+
+        .sdg-card p {
+            font-size: 0.88rem;
+            color: #94a3b8;
+        }
+
+        /* Project Info & Credits Footer */
+        .footer {
+            background-color: #0b0f19;
+            color: #94a3b8;
+            padding: 40px 20px;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .footer-logo {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .footer p {
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+        }
+
+        .footer-credit {
+            background-color: rgba(255, 255, 255, 0.03);
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #34d399;
+            border: 1px solid rgba(52, 211, 153, 0.1);
+        }
+    </style>
+</head>
+<body class="landing-body">
+
+    <!-- Hero Header -->
+    <header class="hero">
+        <div class="hero-container">
+            
+            <h1>Mid-Day Meal Management System</h1>
+            <p>An automated, cloud-inspired portal designed to streamline daily school nutrition. We optimize stock consumption, eliminate waste, track nutrient intake, and make administrative reporting immediate and transparent.</p>
+            <div class="hero-btns">
+              <a href="login.html" class="hero-btn-primary"><i class="fas fa-right-to-bracket"></i> Login</a>
+                <a href="#features" class="hero-btn-secondary"><i class="fas fa-circle-info"></i> View Features</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Key Modules Section -->
+    <section class="section" id="features">
+        <div class="section-container">
+            <div class="section-title">
+                <h2>Our Smart Core Features</h2>
+                <p>Designed to completely digitalize the Mid-Day Meal scheme workflow, bringing accountability and convenience to schools.</p>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature-box">
+                    <div class="icon"><i class="fas fa-clipboard-user"></i></div>
+                    <h3>Dynamic Meal Calculation</h3>
+                    <p>Submitting attendance instantly calculates the exact quantity of rice, wheat, and pulses required based on student age requirements.</p>
+                </div>
+                <div class="feature-box">
+                    <div class="icon"><i class="fas fa-bell"></i></div>
+                    <h3>Stock & Alert Dashboard</h3>
+                    <p>Track grocery levels with color-coded safety indicators. Get warnings when ingredients dip below minimum thresholds.</p>
+                </div>
+                <div class="feature-box">
+                    <div class="icon"><i class="fas fa-scale-unbalanced"></i></div>
+                    <h3>Wastage Auditing</h3>
+                    <p>Log leftover quantities after lunch. Over time, analyzing wastage levels helps adjust menus and prevent procurement leakage.</p>
+                </div>
+                <div class="feature-box">
+                    <div class="icon"><i class="fas fa-heart-pulse"></i></div>
+                    <h3>Nutrition Compliance</h3>
+                    <p>Ensures that the served meals align with statutory standards (e.g. 450 calories for Primary students) through daily macro audits.</p>
+                </div>
+                <div class="feature-box">
+                    <div class="icon"><i class="fas fa-file-pdf"></i></div>
+                    <h3>Dynamic Reports</h3>
+                    <p>Filter logs by class or date. Instantly download audit-ready sheets matching education department templates.</p>
+                </div>
+                <div class="feature-box">
+                    <div class="icon"><i class="fas fa-shield-halved"></i></div>
+                    <h3>Role-Based Access</h3>
+                    <p>Unique panels for Headmasters (Admins), Class Teachers, and Kitchen Managers to maintain precise accountability.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SDG Section -->
+    <section class="section sdg-section">
+        <div class="section-container">
+            <div class="section-title">
+                <h2 style="color: white;">Aligned with United Nations SDGs</h2>
+                <p style="color: #94a3b8;">This Community Service Project directly targets the global Sustainable Development Goals (SDG) to drive grassroot social impact.</p>
+            </div>
+
+            <div class="sdg-grid">
+                <div class="sdg-card">
+                    <div class="sdg-icon" style="color: #e5243b;"><i class="fas fa-bowl-food"></i></div>
+                    <h3>SDG 2: Zero Hunger</h3>
+                    <p>Providing regular nutritious meals to children and eliminating nutritional deficits during education hours.</p>
+                </div>
+                <div class="sdg-card">
+                    <div class="sdg-icon" style="color: #4c9f38;"><i class="fas fa-heart-pulse"></i></div>
+                    <h3>SDG 3: Good Health</h3>
+                    <p>Strict monitoring of protein and calories to improve child immunity and long-term physical growth.</p>
+                </div>
+                <div class="sdg-card">
+                    <div class="sdg-icon" style="color: #c72127;"><i class="fas fa-book-open"></i></div>
+                    <h3>SDG 4: Quality Education</h3>
+                    <p>Mitigating school dropouts by incentivizing enrollment and daily classroom attendance via food guarantees.</p>
+                </div>
+                <div class="sdg-card">
+                    <div class="sdg-icon" style="color: #df9930;"><i class="fas fa-recycle"></i></div>
+                    <h3>SDG 12: Responsible Consumption</h3>
+                    <p>Mitigating meal production wastage and establishing transparency in grain procurement and usage.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-logo">Mid-Day Meal Management System</div>
+        <p>&copy; 2026. All rights reserved. Designed for government school administration and academic review.</p>
+        
+    </footer>
+
+</body>
+</html>
